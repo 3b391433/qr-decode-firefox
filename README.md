@@ -39,7 +39,7 @@ Release 里的 `.xpi` 已由 Mozilla (AMO) 签名，可在**普通版 Firefox** 
 1. **页面侧直读**（`grab.js`）：`menus.getTargetElement` 定位被右键的 `<img>`，画到 `canvas` 直接 `getImageData`（零网络；同源图、直接打开的图片页、`data:`、页面自建 `blob:` 都走这条路）
 2. **页面身份 fetch**：跨域图片的像素受同源策略保护（canvas 污染），退而由内容脚本以页面身份 `fetch`——请求特征与页面自身加载一致，防盗链 / WAF 风控通常不拦
 3. **特权 fetch 兜底**：无法注入脚本的页面等场景，background 特权 `fetch` 原图字节 → `createImageBitmap` → `canvas` → `getImageData`
-4. **本地解码**：把 RGBA 喂给 [ZXing](https://github.com/zxing-js/library) 的 `QRCodeReader`；依次尝试「自适应二值化 / 反色 / 全局直方图」三种方式以提高成功率
+4. **本地解码**使用 [ZXing](https://github.com/zxing-js/library) 的 `QRCodeReader`，依次尝试自适应二值化、反色和全局直方图。若仍未识别出二维码，再取每个像素的 RGB 最小值作为灰度，增强浅色背景上彩色码点的对比度后重试。
 
 ## 开发
 

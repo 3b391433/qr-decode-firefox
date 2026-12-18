@@ -138,7 +138,7 @@ async function getPixels(blob) {
   return { data: imageData.data, width: width, height: height };
 }
 
-// 3. ZXing 本地解码。按 打包 RGB→自适应二值化 / 反色 / 全局直方图 三种方式依次尝试，提高成功率。
+// 3. ZXing 本地解码。先用常规亮度尝试自适应二值化、反色和全局直方图。
 function decodeQR(rgba, width, height) {
   const size = width * height;
   const argb = new Int32Array(size);
@@ -153,7 +153,8 @@ function decodeQR(rgba, width, height) {
   const makeBitmaps = [
     () => new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source)),
     () => new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source.invert())),
-    () => new ZXing.BinaryBitmap(new ZXing.GlobalHistogramBinarizer(source))
+    () => new ZXing.BinaryBitmap(new ZXing.GlobalHistogramBinarizer(source)),
+    () => new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(minChannelSource(rgba, width, height)))
   ];
 
   for (const make of makeBitmaps) {
@@ -164,6 +165,15 @@ function decodeQR(rgba, width, height) {
     }
   }
   return null;
+}
+
+// 浅色背景上的黄、橙等彩色码点转灰度后可能过亮。取每个像素最暗的通道来增强对比。
+function minChannelSource(rgba, width, height) {
+  const gray = new Uint8ClampedArray(width * height);
+  for (let i = 0, j = 0; i < gray.length; i++, j += 4) {
+    gray[i] = Math.min(rgba[j], rgba[j + 1], rgba[j + 2]);
+  }
+  return new ZXing.RGBLuminanceSource(gray, width, height);
 }
 
 /* ---------- 结果呈现：优先页面浮层，失败退回系统通知 ---------- */
