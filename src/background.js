@@ -150,11 +150,15 @@ function decodeQR(rgba, width, height) {
   hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
   const source = new ZXing.RGBLuminanceSource(argb, width, height);
+  // 常规解码失败后再增强对比，两种二值化方法共用同一份灰度数据。
+  let enhanced;
+  const getEnhanced = () => (enhanced ??= minChannelSource(rgba, width, height));
   const makeBitmaps = [
     () => new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source)),
     () => new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source.invert())),
     () => new ZXing.BinaryBitmap(new ZXing.GlobalHistogramBinarizer(source)),
-    () => new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(minChannelSource(rgba, width, height)))
+    () => new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(getEnhanced())),
+    () => new ZXing.BinaryBitmap(new ZXing.GlobalHistogramBinarizer(getEnhanced()))
   ];
 
   for (const make of makeBitmaps) {
