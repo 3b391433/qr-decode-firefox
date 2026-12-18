@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      submit_to_amo:
+        description: Submit this version for public listing on Firefox Add-ons
+        type: boolean
+        default: false
 
 permissions:
   contents: write # 创建 Release 需要写权限
@@ -25,6 +30,15 @@ jobs:
 
       - name: Lint extension
         run: npm run lint
+
+      - name: Submit extension to Firefox Add-ons (listed)
+        if: github.ref == 'refs/heads/main' && inputs.submit_to_amo
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: |
+          npx --no-install web-ext sign --source-dir=src --channel=listed \
+            --amo-metadata=amo.json --approval-timeout=0
 
       # 非 tag：打包未签名版本，作为 CI 产物方便下载/调试
       - name: Build extension package (unsigned)

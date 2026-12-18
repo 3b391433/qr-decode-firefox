@@ -1,0 +1,26 @@
+{
+  "default_locale": "zh-CN",
+  "name": {
+    "zh-CN": "二维码解码 · QR Decode",
+    "en-US": "QR Decode · Read QR codes in images"
+  },
+  "summary": {
+    "zh-CN": "右键点击网页图片，在本地识别二维码。直接复制结果或打开链接，无需上传图片。",
+    "en-US": "Right-click an image to read a QR code locally. Copy the result or open the link without uploading the image."
+  },
+  "description": {
+    "zh-CN": "在网页中右键点击含有二维码的图片，选择「解码二维码 (QR Decode)」。结果会显示在页面右上角。你可以复制文字，也可以自行打开识别出的链接。\n\n支持直接在 Firefox 中打开的图片，也能识别部分浅色背景上的彩色二维码。若页面不允许显示浮层，结果会通过系统通知显示。\n\n扩展使用 ZXing 在浏览器内完成解码。扩展只在你选择解码时读取图片，优先使用页面已有的像素，必要时从原地址重新加载图片。图片和解码结果不会上传到识别服务。",
+    "en-US": "Right-click an image and choose “解码二维码 (QR Decode)”. Copy the text from the top-right corner of the page, or choose whether to open a link. On restricted pages, Firefox shows the result in a notification.\n\nYou can also open an image directly in Firefox. The decoder can read some colorful QR codes on light backgrounds.\n\nThe extension reads the selected image on demand. It uses the pixels already on the page when possible and may reload the image from its original URL. ZXing runs locally. No image or decoded text is sent to a decoding service."
+  },
+  "categories": {
+    "firefox": ["photos-music-videos"]
+  },
+  "homepage": {
+    "zh-CN": "https://github.com/3b391433/qr-decode-firefox",
+    "en-US": "https://github.com/3b391433/qr-decode-firefox"
+  },
+  "version": {
+    "license": "MIT",
+    "approval_notes": "Right-click an image containing a QR code and choose the menu item ending in (QR Decode). No account is needed. Host access enables on-demand reading of the selected image, fetching its original URL if necessary, and showing the result on the page. Notifications are a fallback for restricted pages. The extension scripts are readable as shipped, with no compilation or bundling step. vendor/zxing.min.js is the unmodified umd/index.min.js from @zxing/library 0.23.0 (https://registry.npmjs.org/@zxing/library/-/library-0.23.0.tgz), SHA-256 3ede94153fb0c5b67a12d7adff6decd827c2b22714fdc6faecf27a8f20937ea6. The Apache 2.0 license is included."
+  }
+}

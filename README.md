@@ -59,6 +59,7 @@ ZXing 以 UMD 形式随扩展一起分发（`src/vendor/zxing.min.js`），在 b
 GitHub Actions（`.github/workflows/build.yml`）：
 
 - **每次 push / PR**：`web-ext lint` + `web-ext build`，未签名包作为 workflow artifact 上传。
+- **提交商店审核**时，在 GitHub Actions 的 build 工作流中选择 main 并勾选 `submit_to_amo`。工作流使用 `amo.json` 中的商店资料提交公开版本。提交成功后可在 Mozilla 开发者中心查看审核进度。商店版与自行分发版须使用不同版本号。
 - **打 tag（`v*`）**：调用 `web-ext sign` 向 AMO 申请**签名**，把签名后的 `.xpi` 附加到自动创建的 GitHub Release。签名凭据已配在仓库 Secrets：`WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET`。
 
 发布一个新版本（⚠️ 同一版本号在 AMO **只能签一次**，务必先升版本号）：
