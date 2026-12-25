@@ -1,0 +1,42 @@
+name: Publish signed Firefox release
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish-firefox-release
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mirror the approved Firefox Add-ons package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          id=$(jq -r '.browser_specific_settings.gecko.id' src/manifest.json)
+          api="https://addons.mozilla.org/api/v5/addons/addon/$id/"
+          version=$(curl -fsSL --retry 3 "$api" | jq -ec '.current_version | select(.file.status == "public")')
+          tag="v$(jq -r '.version' <<< "$version")"
+          echo "Current Firefox Add-ons release: $tag"
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$tag"; then
+            echo "No matching release tag for $tag"
+            exit 0
+          fi
+          url=$(jq -r '.file.url' <<< "$version")
+          hash=$(jq -r '.file.hash | ltrimstr("sha256:")' <<< "$version")
+          file="qr-decode-firefox-$tag.xpi"
+          curl -fsSL --retry 3 "$url" -o "$file"
+          echo "$hash  $file" | sha256sum --check
+          manifest=$(unzip -p "$file" manifest.json)
+          test "$tag" = "v$(jq -r '.version' <<< "$manifest")"
+          test "$id" = "$(jq -r '.browser_specific_settings.gecko.id' <<< "$manifest")"
+          gh release create "$tag" "$file" --verify-tag --generate-notes

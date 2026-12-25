@@ -56,31 +56,11 @@ ZXing 以 UMD 形式随扩展一起分发（`src/vendor/zxing.min.js`），在 b
 
 ## 打包与发布 (CI)
 
-GitHub Actions（`.github/workflows/build.yml`）：
+普通推送和 PR 会运行检查并打包未签名的测试版。正式版由 [Firefox 附加组件商店](https://addons.mozilla.org/zh-CN/firefox/addon/b4f4ae19839a4a4fab7e/) 和 GitHub Releases 分发同一个签名包。
 
-- **每次 push / PR**：`web-ext lint` + `web-ext build`，未签名包作为 workflow artifact 上传。
-- **提交商店审核**时，在 GitHub Actions 的 build 工作流中选择 main 并勾选 `submit_to_amo`。工作流使用 `amo.json` 中的商店资料提交公开版本。提交成功后可在 Mozilla 开发者中心查看审核进度。商店版与自行分发版须使用不同版本号。
-- **打 tag（`v*`）**：调用 `web-ext sign` 向 AMO 申请**签名**，把签名后的 `.xpi` 附加到自动创建的 GitHub Release。签名凭据已配在仓库 Secrets：`WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET`。
-
-发布一个新版本（⚠️ 同一版本号在 AMO **只能签一次**，务必先升版本号）：
-
-```bash
-# 1) 把 src/manifest.json 和 package.json 的 version 一起改成新号
-# 2) 提交后打 tag 推送
-git commit -am "release v1.1.1"
-git tag v1.1.1
-git push && git push origin v1.1.1
-```
-
-## 本地签名
-
-```bash
-export WEB_EXT_API_KEY=user:xxxx:xxx      # AMO JWT issuer
-export WEB_EXT_API_SECRET=xxxxxxxx        # AMO JWT secret
-npm run sign                              # channel=unlisted，自行分发；产物在 web-ext-artifacts/*.xpi
-```
-
-[AMO API 凭据在此申请](https://addons.mozilla.org/developers/addon/api/key/)。
+1. 同步更新 `src/manifest.json`、`package.json` 和 `package-lock.json` 的版本号，提交并推送代码。
+2. 在发布提交上创建并推送匹配版本号的标签，例如 `git tag v1.2.5 && git push origin v1.2.5`。build 工作流使用 `amo.json` 提交商店审核，并将 `amo-icon.png` 上传为商店图标。签名凭据来自仓库 Secrets 中的 `WEB_EXT_API_KEY` 和 `WEB_EXT_API_SECRET`。
+3. Publish signed Firefox release 工作流每小时检查一次商店公开版本，也可手动运行。若有对应标签且尚未发布，工作流下载商店签名包，校验 SHA-256、扩展 ID 和版本号后创建 GitHub Release。
 
 ## 隐私说明
 
@@ -108,7 +88,9 @@ qr-decode-firefox/
 │   └── vendor/
 │       ├── zxing.min.js       ZXing UMD 库
 │       └── zxing-LICENSE.txt  ZXing 许可证 (Apache-2.0)
-├── .github/workflows/build.yml   CI：lint + 打包 + 签名发布
+├── .github/workflows/            CI：检查、商店提交与签名包同步
+├── amo.json                      商店资料与审核说明
+├── amo-icon.png                  商店图标
 ├── package.json               web-ext 脚本
 ├── LICENSE                    MIT
 └── README.md

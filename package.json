@@ -1,13 +1,13 @@
 {
   "name": "qr-decode-firefox",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Firefox extension: right-click any image to decode its QR code locally & offline (via ZXing).",
   "private": true,
   "scripts": {
     "lint": "web-ext lint --source-dir=src",
     "build": "web-ext build --source-dir=src --artifacts-dir=web-ext-artifacts --overwrite-dest",
     "start": "web-ext run --source-dir=src",
-    "sign": "web-ext sign --source-dir=src --artifacts-dir=web-ext-artifacts --channel=unlisted"
+    "sign": "web-ext sign --source-dir=src --artifacts-dir=web-ext-artifacts --channel=listed --amo-metadata=amo.json --approval-timeout=0"
   },
   "devDependencies": {
     "web-ext": "^8.3.0"
