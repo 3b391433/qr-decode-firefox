@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "二维码解码 · QR Decode",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "右键任意图片，在本地离线解码其中的二维码（基于 ZXing，图片不上传）。Right-click any image to decode its QR code locally & offline (via ZXing).",
   "icons": {
     "48": "icons/icon.svg",

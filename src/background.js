@@ -146,8 +146,10 @@ function decodeQR(rgba, width, height) {
     argb[i] = (rgba[j] << 16) | (rgba[j + 1] << 8) | rgba[j + 2];
   }
 
-  const hints = new Map();
-  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  const detectionModes = [
+    new Map([[ZXing.DecodeHintType.TRY_HARDER, true]]),
+    new Map([[ZXing.DecodeHintType.PURE_BARCODE, true]])
+  ];
 
   const source = new ZXing.RGBLuminanceSource(argb, width, height);
   // 常规解码失败后再增强对比，两种二值化方法共用同一份灰度数据。
@@ -162,10 +164,14 @@ function decodeQR(rgba, width, height) {
   ];
 
   for (const make of makeBitmaps) {
-    try {
-      return new ZXing.QRCodeReader().decode(make(), hints).getText();
-    } catch (e) {
-      // NotFoundException 等 —— 换下一种二值化再试
+    // 定位或透视校正失败时，复用二值图，按正放的单个二维码直接采样。
+    const bitmap = make();
+    for (const hints of detectionModes) {
+      try {
+        return new ZXing.QRCodeReader().decode(bitmap, hints).getText();
+      } catch (e) {
+        // 换一种定位方式或二值化方法重试。
+      }
     }
   }
   return null;
